@@ -229,4 +229,30 @@ lb.addEventListener('click',function(e){if(e.target===lb)lb.classList.remove('on
 document.addEventListener('keydown',function(e){if(!lb.classList.contains('on'))return;if(e.key==='Escape')lb.classList.remove('on');if(e.key==='ArrowLeft')go(-1);if(e.key==='ArrowRight')go(1)});
 lb.addEventListener('touchstart',function(e){sx=e.touches[0].clientX},{passive:true});lb.addEventListener('touchend',function(e){var d=e.changedTouches[0].clientX-sx;if(Math.abs(d)>40)go(d<0?1:-1)});
 })();
-</script></body></html>
+</script><button class="dmqmus" type="button" aria-pressed="false" aria-label="Ligar música de Natal" title="Música de Natal"><span class="ic">🔔</span><span class="tx">Música</span></button>
+<style>
+.dmqmus{position:fixed;left:14px;bottom:14px;z-index:9999;display:flex;align-items:center;gap:6px;height:40px;padding:0 14px 0 12px;border-radius:22px;border:1px solid #c59a3c;background:rgba(255,250,241,.95);color:#2f5e45;font:600 12px 'Quicksand',sans-serif;letter-spacing:.08em;cursor:pointer;box-shadow:0 2px 10px rgba(60,30,10,.18)}
+.dmqmus .ic{font-size:16px;line-height:1;filter:grayscale(1);opacity:.55;transition:.3s}
+.dmqmus[aria-pressed="true"] .ic{filter:none;opacity:1;animation:dmqbell 2.4s ease-in-out infinite}
+@keyframes dmqbell{0%,100%{transform:rotate(0)}10%{transform:rotate(14deg)}20%{transform:rotate(-10deg)}30%{transform:rotate(6deg)}40%{transform:rotate(0)}}
+@media (prefers-reduced-motion:reduce){.dmqmus[aria-pressed="true"] .ic{animation:none}}
+</style>
+<audio class="dmqaudio" src="musica-natal.m4a" loop preload="none"></audio>
+<script>
+(function(){
+  // "Soft Christmas Piano" — AliveTunesMusic (Pixabay, Licença de Conteúdo do Pixabay)
+  var btn=document.querySelector('.dmqmus'), au=document.querySelector('.dmqaudio'), on=false, fade=null, VOL=0.7;
+  function rampa(alvo,ms,fim){ clearInterval(fade); var passos=20, i=0, ini=au.volume;
+    fade=setInterval(function(){ i++; try{ au.volume=Math.max(0,Math.min(1,ini+(alvo-ini)*i/passos)); }catch(e){} if(i>=passos){ clearInterval(fade); if(fim) fim(); } }, ms/passos); }
+  function ligar(){ if(on) return; on=true; btn.setAttribute('aria-pressed','true'); btn.setAttribute('aria-label','Desligar música de Natal');
+    try{ au.volume=0; }catch(e){} var p=au.play(); if(p&&p.catch) p.catch(function(){ on=false; btn.setAttribute('aria-pressed','false'); }); rampa(VOL,1500); }
+  function desligar(){ on=false; btn.setAttribute('aria-pressed','false'); btn.setAttribute('aria-label','Ligar música de Natal'); rampa(0,500,function(){ au.pause(); }); }
+  var mudo=false; try{ mudo=localStorage.getItem('dmq-musica')==='off'; }catch(e){}
+  btn.addEventListener('click',function(ev){ ev.stopPropagation(); if(on){ desligar(); mudo=true; } else { mudo=false; ligar(); } try{ localStorage.setItem('dmq-musica',mudo?'off':'on'); }catch(e){} });
+  function primeiro(ev){ if(btn.contains(ev.target)) return; tirar(); if(!mudo) ligar(); }
+  function tirar(){ ['pointerdown','touchend','keydown'].forEach(function(t){ document.removeEventListener(t,primeiro,true); }); }
+  ['pointerdown','touchend','keydown'].forEach(function(t){ document.addEventListener(t,primeiro,true); });
+  document.addEventListener('visibilitychange',function(){ if(document.hidden){ au.pause(); } else if(on){ au.play().catch(function(){}); } });
+})();
+</script>
+</body></html>
